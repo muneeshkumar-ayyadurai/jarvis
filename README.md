@@ -52,6 +52,37 @@ python jarvis.py
 
 Allow the microphone if Windows prompts you. Stop with **Ctrl+C**.
 
+## Connect to an Azure DevOps repo
+
+`azure_devops_connect.sh` links this checkout to an Azure Repos repository over
+HTTPS. It uses a Personal Access Token rather than SSH, because `ssh.dev.azure.com`
+is blocked on many sandboxed/CI networks. The token is handed to git via
+`GIT_ASKPASS`, so it never appears in `argv`, in `.git/config`, or in a remote URL.
+
+Add the settings to your `.env` (already git-ignored):
+
+```env
+AZDO_ORG=your-org
+AZDO_PROJECT=Your Project
+AZDO_REPO=your-repo
+AZDO_PAT=your_personal_access_token
+```
+
+Create the PAT at `https://dev.azure.com/<org>/_usersSettings/tokens` with at
+least **Code (Read)** scope, or **Code (Read & Write)** if you want to push.
+`AZURE_DEVOPS_EXT_PAT` and `SYSTEM_ACCESSTOKEN` are accepted as alternatives.
+
+| Command | Effect |
+| ------- | ------ |
+| `./azure_devops_connect.sh check` | Verify the PAT, project, repo, and git access. |
+| `./azure_devops_connect.sh list-repos` | List every repo in the project. |
+| `./azure_devops_connect.sh clone [dir]` | Clone the repo. |
+| `./azure_devops_connect.sh add-remote [name]` | Add/update a remote (default `azdo`). |
+| `./azure_devops_connect.sh push [name] [branch]` | Push the current branch there. |
+
+An invalid or expired PAT shows up as a `HTTP 302 redirect to sign-in` error —
+Azure DevOps redirects to a login page instead of returning `401`.
+
 ## Tuning
 
 Edit the constants at the top of `jarvis.py`:
